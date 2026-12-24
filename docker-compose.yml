@@ -1,0 +1,15 @@
+services:
+  code-review-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-code-review-agent
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      OLLAMA_HOST: "http://host.docker.internal:11434"
+      CODE_REVIEW_LLM_PROVIDER: "ollama"
+      CODE_REVIEW_ENABLE_LLM: "true"
+      CODE_REVIEW_STATIC_ONLY_FALLBACK: "true"
+      CODE_REVIEW_OLLAMA_MODEL: "qwen2.5-coder:7b"
+    restart: unless-stopped
