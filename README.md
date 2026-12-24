@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AI Code Review Agent
 
 A modular, multi-agent Python code review application that combines deterministic static analysis (`AST`, `Ruff`, `Bandit`) with optional LLM-based specialist review orchestrated sequentially through **LangGraph** and presented in a **Streamlit** UI.
@@ -194,3 +195,6 @@ Automated evaluation lives in `tests/test_evaluation.py` and intentionally separ
 - Optional `.env` auto-loading and persistent report history.
 - Formal scoring rubric (only if explicitly defined and validated).
 - End-to-end live benchmark suite measuring chosen local/cloud models against labeled Python bug/security datasets.
+=======
+# Code_Review_Agent
+>>>>>>> origin/main
