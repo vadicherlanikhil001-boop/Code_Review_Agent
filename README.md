@@ -198,3 +198,192 @@ Automated evaluation lives in `tests/test_evaluation.py` and intentionally separ
 =======
 # Code_Review_Agent
 >>>>>>> origin/main
+
+==================================================================================================
+## Docker Deployment (Windows + Local Ollama)
+
+The AI Code Review Agent can also run inside a Docker container while using Ollama running natively on the Windows host. This separates the application environment from the local LLM runtime.
+
+### Architecture
+
+```text
+Windows Host
+│
+├── Ollama
+│   └── qwen2.5-coder:7b
+│       └── localhost:11434
+│
+└── Docker Desktop (WSL 2)
+    │
+    └── AI Code Review Agent
+        ├── Python 3.13
+        ├── Streamlit
+        ├── LangGraph
+        ├── Ruff
+        └── Bandit
+            │
+            └── host.docker.internal:11434
+                └── Windows Ollama API
+```
+
+### Prerequisites
+
+- Windows with Docker Desktop installed and running.
+- Docker Desktop configured with the WSL 2 backend.
+- Ollama installed on Windows.
+- A locally downloaded Ollama model.
+- Git and PowerShell.
+
+### 1. Prepare Ollama
+
+Install Ollama from https://ollama.com/download.
+
+Download the recommended coding model:
+
+```powershell
+ollama pull qwen2.5-coder:7b
+```
+
+Verify the installed model:
+
+```powershell
+ollama list
+```
+
+Ensure the Ollama service is running and accessible at:
+
+```text
+http://localhost:11434
+```
+
+### 2. Build the Docker image
+
+Navigate to the project directory:
+
+```powershell
+cd AI_Code_Review_Agent
+```
+
+Build the application image:
+
+```powershell
+docker compose build
+```
+
+This installs the Python dependencies and packages the application into a Docker image. Ollama and its models are not included in the image.
+
+### 3. Start the application
+
+Start the container in detached mode:
+
+```powershell
+docker compose up -d
+```
+
+Verify the running container:
+
+```powershell
+docker ps
+```
+
+### 4. Access the Streamlit application
+
+Open the following URL in your browser:
+
+```text
+http://localhost:8501
+```
+
+The application connects to Windows-hosted Ollama using:
+
+```text
+http://host.docker.internal:11434
+```
+
+This hostname allows the Docker container to communicate with services running on the Windows host.
+
+### 5. Docker configuration
+
+The deployment uses three configuration files:
+
+| File | Responsibility |
+|---|---|
+| `Dockerfile` | Defines the Python 3.13 application image and Streamlit startup command. |
+| `.dockerignore` | Excludes virtual environments, Git history, caches, and environment secrets from the build context. |
+| `docker-compose.yml` | Configures the application container, port mapping, Ollama endpoint, and environment variables. |
+
+The Compose configuration uses:
+
+```yaml
+environment:
+  OLLAMA_HOST: "http://host.docker.internal:11434"
+  CODE_REVIEW_LLM_PROVIDER: "ollama"
+  CODE_REVIEW_ENABLE_LLM: "true"
+  CODE_REVIEW_STATIC_ONLY_FALLBACK: "true"
+  CODE_REVIEW_OLLAMA_MODEL: "qwen2.5-coder:7b"
+```
+
+### 6. Verify Docker-to-Ollama connectivity
+
+Execute the following command from PowerShell:
+
+```powershell
+docker compose exec code-review-agent python -c "import urllib.request; print(urllib.request.urlopen('http://host.docker.internal:11434/api/tags', timeout=10).read().decode())"
+```
+
+The response should contain the installed Ollama model information.
+
+### 7. Container security configuration
+
+The initial Docker deployment includes the following security measures:
+
+- Runs the application as a non-root Linux user (`appuser`).
+- Does not use privileged container mode.
+- Binds Streamlit to `127.0.0.1:8501`, restricting access to the local Windows machine.
+- Excludes `.env` files, virtual environments, Git history, and cache directories from the Docker build context.
+- Keeps Ollama and its model files outside the application image.
+- Does not mount the Docker socket into the application container.
+
+These measures provide a baseline for isolated local development. They do not constitute a complete security boundary.
+
+### 8. Useful Docker commands
+
+Check running containers:
+
+```powershell
+docker ps
+```
+
+View application logs:
+
+```powershell
+docker compose logs -f
+```
+
+Stop the application:
+
+```powershell
+docker compose down
+```
+
+Restart the application:
+
+```powershell
+docker compose up -d
+```
+
+Rebuild after application or dependency changes:
+
+```powershell
+docker compose up -d --build
+```
+
+### Deployment Notes
+
+- Docker packages the application and its dependencies; it does not package the Ollama model.
+- Local LLM inference is handled by Ollama on the Windows host.
+- The application can operate in static-only fallback mode if the LLM provider is unavailable and fallback is enabled.
+- The Docker deployment does not change the application's existing code-analysis and evidence-verification workflow.
+- The local deployment is intended for controlled development and experimentation.
+
+---
