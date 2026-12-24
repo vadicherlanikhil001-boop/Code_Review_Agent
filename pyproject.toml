@@ -1,0 +1,18 @@
+[project]
+name = "ai-code-review-agent"
+version = "0.1.0"
+description = "Multi-agent Python code review system with static analysis fallback and LangGraph orchestration."
+requires-python = ">=3.13"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-v --strict-markers"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]

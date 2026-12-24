@@ -1,0 +1,26 @@
+# ==========================================
+# AI CODE REVIEW AGENT - REQUIREMENTS
+# Python 3.13
+# ==========================================
+
+# LLM Integration
+langchain
+langchain-ollama
+
+# Multi-Agent Orchestration
+langgraph
+
+# User Interface
+streamlit
+
+# Code Quality Analysis
+ruff
+
+# Security Analysis
+bandit
+
+# Data Validation and Structured Outputs
+pydantic
+
+# HTTP and API Integration
+requests
